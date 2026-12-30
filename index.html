@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Missing Picture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Quicksand:wght@500;600;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet" />
+<script>
+  function replaceHeroWithFallback(img) {
+    if (!img) return;
+    img.style.display = "none";
+    const wrap = img.parentElement;
+    if (wrap && !wrap.querySelector(".hero-fallback")) {
+      const fb = document.createElement("div");
+      fb.className = "hero-fallback";
+      fb.textContent = "♡ homepage.png ♡";
+      wrap.appendChild(fb);
+    }
+  }
+</script>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  :root {
+    --cream-peach: #FAE9D7;
+    --pink-soft: #FAB6C3;
+    --pink-light: #FCE3E9;
+    --pink-blush: #FDECEF;
+    --blue-mist: #8fdef8;
+    --blue-light: #8fdef8;
+    --mint: #D4F0E7;
+    --mint-soft: #E5F6F0;
+    --pink-rose: #F8A0B8;
+    --ivory: #F9F5EC;
+    --pink-bright: #FF98B5;
+    --cherry: #C93B4B;
+    --ink: #C93B4B;
+    --ink-soft: #C93B4B;
+    --white: #FFFFFF;
+    --red-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M4 2 L4 19 L8.5 14.5 L12 21 L14.5 19.7 L11 13.5 L17 13.5 Z' fill='%23C93B4B' stroke='%23FFFFFF' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2, auto;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    cursor: var(--red-cursor);
+  }
+
+  body {
+    background-color: var(--mint-soft);
+    background-image:
+      radial-gradient(var(--pink-soft) 1.5px, transparent 1.5px),
+      linear-gradient(var(--mint) 1px, transparent 1px),
+      linear-gradient(90deg, var(--mint) 1px, transparent 1px);
+    background-size: 28px 28px, 28px 28px, 28px 28px;
+    background-position: 0 0, 14px 14px, 14px 14px;
+    color: var(--cherry);
+    font-family: 'Quicksand', 'Zen Maru Gothic', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  button, a, .floating-flower, .piece, .slot, .corner-bow {
+    font: inherit;
+    cursor: var(--red-cursor);
+    color: var(--cherry);
+  }
+
+  /* SIDE RIBBON STRIP */
+  .side-strip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 30px;
+    background: var(--pink-soft);
+    border-right: 2px solid var(--cherry);
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: var(--cherry);
+    user-select: none;
+  }
+
+  /* LANGUAGE BAR */
+  .lang-bar {
+    position: fixed;
+    top: 14px;
+    right: 18px;
+    z-index: 50;
+    display: flex;
+    gap: 6px;
+    background: var(--ivory);
+    border: 2px solid var(--cherry);
+    border-radius: 999px;
+    padding: 4px;
+    box-shadow: 3px 3px 0 var(--pink-rose);
+  }
+
+  .lang-btn {
+    border: 1.5px solid transparent;
+    background: transparent;
+    color: var(--cherry);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 11px;
+    border-radius: 999px;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+
+  .lang-btn.active {
+    background: var(--pink-soft);
+    border-color: var(--cherry);
+    animation: pillBounce 0.3s ease;
+  }
+
+  @keyframes pillBounce {
+    0% { transform: scale(0.9); }
+    55% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+
+  /* FLOATING SAKURA FLOWERS */
+  .flower-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 30;
+    overflow: hidden;
+  }
+
+  .floating-flower {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    pointer-events: auto;
+    transform: rotate(var(--rot, 0deg));
+    transition: left 9s ease-in-out, top 9s ease-in-out, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    user-select: none;
+  }
+
+  .flower-layer.bloom-all .floating-flower {
+    transform: scale(5) rotate(calc(var(--rot, 0deg) + 24deg));
+  }
+
+  .floating-flower svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+
+  .floating-flower path {
+    vector-effect: non-scaling-stroke;
+    transition: stroke-width 0.25s ease;
+  }
+
+  .flower-layer.bloom-all .floating-flower path {
+    stroke-width: 0.6px;
+  }
+
+  .heart-rings {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .flower-layer.bloom-all .heart-rings {
+    opacity: 1;
+  }
+
+  .snow-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .snowflake {
+    position: absolute;
+    top: -16px;
+    border-radius: 50%;
+    background-color: var(--pink-light);
+    border: 1px solid var(--pink-soft);
+    opacity: 0.55;
+    animation: snowfall linear infinite;
+    user-select: none;
+  }
+
+  @keyframes snowfall {
+    0% {
+      transform: translateY(-20px) translateX(0);
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.45;
+    }
+    50% {
+      transform: translateY(52vh) translateX(14px);
+    }
+    85% {
+      opacity: 0.35;
+    }
+    100% {
+      transform: translateY(108vh) translateX(-10px);
+      opacity: 0;
+    }
+  }
+
+  /* PINK CURSOR TRAIL & BURST */
+  .trail-dot {
+    position: fixed;
+    font-size: 14px;
+    line-height: 1;
+    color: var(--pink-bright);
+    pointer-events: none;
+    z-index: 999;
+    transform: translate(-50%, -50%) scale(1);
+    animation: trailFade 0.6s forwards ease-out;
+    user-select: none;
+  }
+
+  .burst-item {
+    position: fixed;
+    pointer-events: none;
+    z-index: 1000;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--cherry);
+    animation: burstOut 0.65s forwards ease-out;
+  }
+
+  @keyframes trailFade {
+    to {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.2);
+    }
+  }
+
+  @keyframes burstOut {
+    0% {
+      opacity: 1;
+      transform: translate(0, 0) scale(0.8);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--dx), var(--dy)) scale(1.25);
+    }
+  }
+
+  /* STAMP BADGE */
+  .stamp-badge {
+    position: fixed;
+    top: 76px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.4) rotate(-8deg);
+    background: var(--pink-soft);
+    color: var(--cherry);
+    border: 2px solid var(--cherry);
+    box-shadow: 4px 4px 0 var(--cherry);
+    padding: 8px 20px;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: 1px;
+    z-index: 120;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+  }
+
+  .stamp-badge.show {
+    opacity: 1;
+    transform: translateX(-50%) scale(1) rotate(-4deg);
+  }
+
+  /* BGM TOGGLE BUTTON */
+  .bgm-btn {
+    border: 1.5px solid var(--cherry);
+    background: var(--mint-soft);
+    color: var(--cherry);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 11px;
+    border-radius: 999px;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+
+  .bgm-btn.playing {
+    background: var(--mint);
+  }
+
+  .bgm-btn.playing {
+    background: var(--pink-soft);
+  }
+
+  /* SCREENS */
+  .screen {
+    display: none;
+    min-height: 100vh;
+    padding: 72px 6% 45px calc(6% + 30px);
+    position: relative;
+    z-index: 10;
+  }
+
+  .screen.active {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-size: 12px;
+    color: var(--cherry);
+    font-weight: 800;
+  }
+
+  button.primary {
+    border: 2px solid var(--cherry);
+    background: var(--pink-bright);
+    color: var(--cherry);
+    border-radius: 999px;
+    padding: 13px 30px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    box-shadow: 4px 4px 0 var(--cherry);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+  }
+
+  button.primary:hover {
+    background: var(--pink-soft);
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--cherry);
+  }
+
+  button.primary:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--cherry);
+  }
+
+  button.secondary {
+    background: var(--mint-soft);
+    border: 2px solid var(--cherry);
+    border-radius: 999px;
+    padding: 10px 18px;
+    color: var(--cherry);
+    font-weight: 700;
+    box-shadow: 3px 3px 0 var(--mint);
+  }
+
+  button.secondary:hover {
+    background: var(--mint);
+  }
+
+  /* HOME */
+  #home {
+    align-items: center;
+    justify-content: center;
+    text-align: left;
+  }
+
+  .hero-card {
+    position: relative;
+    background: var(--ivory);
+    border: 3px solid var(--cherry);
+    border-radius: 26px;
+    padding: clamp(32px, 5vw, 56px);
+    width: min(1140px, 96%);
+    box-shadow: 10px 10px 0 var(--mint-soft);
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+    gap: clamp(28px, 5vw, 52px);
+    align-items: center;
+  }
+
+  .hero-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .hero-text .eyebrow {
+    font-size: 14px;
+  }
+
+  .script-tag {
+    font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: clamp(36px, 5vw, 52px);
+    color: var(--cherry);
+    margin: 6px 0 0;
+  }
+
+  #home h1 {
+    font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+    font-weight: 700;
+    font-size: clamp(44px, 6.8vw, 76px);
+    line-height: 1.05;
+    margin: 10px 0 18px;
+    color: var(--cherry);
+  }
+
+  #home p {
+    max-width: 560px;
+    font-size: clamp(16px, 1.6vw, 19px);
+    margin: 0 0 18px;
+    line-height: 1.8;
+    font-weight: 600;
+    color: var(--cherry);
+  }
+
+  #home button.primary {
+    padding: 16px 38px;
+    font-size: 17px;
+  }
+
+  .home-art {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    margin: 0;
+    border-radius: 18px;
+    border: 3px solid var(--cherry);
+    background: var(--mint-soft);
+    box-shadow: 8px 8px 0 var(--pink-soft);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .home-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .hero-fallback {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--cherry);
+  }
+
+  /* QUIZ */
+  .topline {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    width: min(760px, 100%);
+    margin: 0 auto;
+  }
+
+  .progress {
+    position: relative;
+    width: min(760px, 100%);
+    height: 12px;
+    background: var(--ivory);
+    border: 2px solid var(--cherry);
+    border-radius: 999px;
+    margin: 18px auto 26px;
+    overflow: visible;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0;
+    background: var(--mint);
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+
+  .progress-heart {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translate(-50%, -50%);
+    font-size: 18px;
+    color: var(--pink-rose);
+    -webkit-text-stroke: 1.5px var(--cherry);
+    transition: left 0.35s ease;
+    pointer-events: none;
+  }
+
+  .quiz-card {
+    position: relative;
+    background: var(--ivory);
+    width: min(760px, 100%);
+    margin: 0 auto;
+    padding: clamp(24px, 5vw, 48px);
+    border-radius: 22px;
+    border: 3px solid var(--cherry);
+    box-shadow: 8px 8px 0 var(--pink-soft);
+  }
+
+  .quiz-card.has-side-media {
+    width: fit-content;
+    max-width: min(1140px, 96%);
+    display: grid;
+    grid-template-columns: minmax(340px, 520px) auto;
+    gap: clamp(18px, 3vw, 28px);
+    align-items: center;
+  }
+
+  .quiz-card-main {
+    min-width: 0;
+  }
+
+  .quiz-card.has-side-media .quiz-media-side {
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .quiz-card h2 {
+    font-family: 'Quicksand', 'Zen Maru Gothic', sans-serif;
+    font-weight: 700;
+    font-size: clamp(21px, 3.2vw, 28px);
+    line-height: 1.45;
+    margin: 10px 0 0;
+    color: var(--cherry);
+  }
+
+  .quiz-media {
+    margin: 18px 0 6px;
+    text-align: center;
+  }
+
+  .quiz-media-bottom {
+    margin-top: 18px;
+  }
+
+  .quiz-media img,
+  .quiz-media video {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: min(44vw, 480px);
+    max-height: 70vh;
+    border-radius: 14px;
+    border: 2.5px solid var(--cherry);
+    box-shadow: 4px 4px 0 var(--pink-soft);
+    background: var(--pink-blush);
+  }
+
+  .answers {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 22px;
+  }
+
+  .answer {
+    text-align: left;
+    background: var(--pink-blush);
+    border: 2px solid var(--cherry);
+    border-radius: 14px;
+    padding: 13px 16px;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--cherry);
+    box-shadow: 3px 3px 0 var(--pink-soft);
+    transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .answer:hover:not(:disabled) {
+    background: var(--pink-light);
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--pink-soft);
+  }
+
+  .answer:disabled {
+    cursor: default;
+  }
+
+  .answer.correct {
+    background: var(--mint);
+    border-color: var(--cherry);
+    box-shadow: 3px 3px 0 var(--cherry);
+  }
+
+  .answer.wrong {
+    background: var(--pink-soft);
+    opacity: 0.75;
+  }
+
+  .fill-blank-wrap {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+
+  .fill-blank-input {
+    flex: 1;
+    min-width: 180px;
+    border: 2px solid var(--cherry);
+    border-radius: 999px;
+    padding: 11px 18px;
+    font: inherit;
+    font-weight: 700;
+    color: var(--cherry);
+    background: var(--white);
+    outline: none;
+  }
+
+  .feedback {
+    margin-top: 16px;
+    min-height: 24px;
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--cherry);
+  }
+
+  #quizNext {
+    margin-top: 14px;
+  }
+
+  /* PUZZLE */
+  .puzzle-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.85fr);
+    gap: 24px;
+    width: min(1160px, 100%);
+    margin: 0 auto;
+    align-items: stretch;
+  }
+
+  .board-wrap,
+  .tray-wrap {
+    background: var(--ivory);
+    border: 3px solid var(--cherry);
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 8px 8px 0 var(--pink-soft);
+    height: 540px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .board {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    aspect-ratio: 4320 / 2700;
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    grid-template-rows: repeat(10, 1fr);
+    border: 2.5px solid var(--cherry);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--pink-light);
+  }
+
+  .slot {
+    border: 1px dashed rgba(201, 59, 75, 0.25);
+    min-width: 0;
+    min-height: 0;
+    position: relative;
+  }
+
+  .slot.over {
+    background: var(--mint-soft);
+  }
+
+  .slot.filled {
+    border: 0;
+  }
+
+  .piece-bg {
+    width: 100%;
+    height: 100%;
+    background-image: url("images/gift.png");
+    background-repeat: no-repeat;
+    background-size: 1000% 1000%;
+    display: block;
+    pointer-events: none;
+  }
+
+  .tray {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 14px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    align-content: start;
+    padding: 8px;
+    background: var(--pink-blush);
+    border: 2px solid var(--pink-soft);
+    border-radius: 12px;
+  }
+
+  .tray::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .tray::-webkit-scrollbar-track {
+    background: var(--mint-soft);
+    border-radius: 999px;
+  }
+
+  .tray::-webkit-scrollbar-thumb {
+    background: var(--mint);
+    border-radius: 999px;
+    border: 1.5px solid var(--cherry);
+  }
+
+  .piece {
+    width: 100%;
+    aspect-ratio: 4320 / 2700;
+    border: 2px solid var(--cherry);
+    border-radius: 6px;
+    background-image: url("images/gift.png");
+    background-repeat: no-repeat;
+    background-size: 1000% 1000%;
+    touch-action: none;
+    transition: transform 0.12s ease;
+  }
+
+  .piece.selected {
+    outline: 3px solid var(--cherry);
+    outline-offset: 1px;
+    transform: scale(1.06);
+  }
+
+  .puzzle-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+    align-items: center;
+  }
+
+  .muted {
+    font-size: 13px;
+    line-height: 1.5;
+    font-weight: 600;
+    color: var(--cherry);
+  }
+
+  .stats {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    width: min(1160px, 100%);
+    margin: 8px auto 0;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  /* COMPLETE */
+  #complete {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  .complete-card {
+    position: relative;
+    background: var(--ivory);
+    border: 3px solid var(--cherry);
+    border-radius: 22px;
+    padding: clamp(24px, 5vw, 48px);
+    width: min(780px, 96%);
+    box-shadow: 8px 8px 0 var(--pink-soft);
+  }
+
+  #complete h1 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(34px, 6vw, 62px);
+    margin: 10px 0;
+    color: var(--cherry);
+  }
+
+  .final-image-wrap {
+    width: min(640px, 100%);
+    aspect-ratio: 4320 / 2700;
+    margin: 22px auto;
+    border-radius: 14px;
+    border: 3px solid var(--cherry);
+    overflow: hidden;
+    background: var(--pink-light);
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    grid-template-rows: repeat(10, 1fr);
+  }
+
+  .final-slot {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    background: var(--pink-blush);
+  }
+
+  .final-image-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  @media (max-width: 760px) {
+    .side-strip { display: none; }
+    .screen { padding: 72px 4% 36px; }
+    #home { text-align: center; }
+    .hero-card { grid-template-columns: 1fr; }
+    .hero-text { align-items: center; }
+    .home-art { max-width: 300px; margin: 0 auto; }
+    .quiz-card.has-side-media {
+      width: 100%;
+      grid-template-columns: 1fr;
+    }
+    .quiz-media img,
+    .quiz-media video {
+      max-width: 100%;
+      max-height: 55vh;
+    }
+    .puzzle-layout { grid-template-columns: 1fr; }
+    .board-wrap, .tray-wrap { height: auto; }
+    .tray { grid-template-columns: repeat(4, 1fr); max-height: 280px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="side-strip">♡ THE MISSING PICTURE ♡</div>
+
+<!-- Trilingual Switcher & BGM Toggle -->
+<div class="lang-bar" role="group" aria-label="Language switcher">
+  <button class="lang-btn active" data-lang="en" onclick="setLanguage('en')">EN</button>
+  <button class="lang-btn" data-lang="ja" onclick="setLanguage('ja')">日本語</button>
+  <button class="lang-btn" data-lang="fr" onclick="setLanguage('fr')">FR</button>
+  <button class="bgm-btn" id="bgmBtn" onclick="toggleBgm()">♪ BGM OFF</button>
+</div>
+
+<!-- Interactive Floating Sakura (hover ANY to bloom ALL 5x!) -->
+<div class="flower-layer" id="flowerLayer" aria-hidden="true"></div>
+
+<!-- Flat 2D Falling Snow Layer -->
+<div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+
+<!-- Animated Stamp Feedback Badge -->
+<div class="stamp-badge" id="stampBadge" aria-live="polite">STAMP! ♥</div>
+
+<!-- HOME -->
+<section id="home" class="screen active">
+  <div class="hero-card">
+    <div class="hero-text">
+      <div class="eyebrow" id="t-eyebrow">đố vui lấy quà</div>
+      <div class="script-tag" id="t-script">Alyssa Nguyen</div>
+      <h1 id="t-title">Happy 20th Birthday</h1>
+      <p id="t-subtitle">Ten questions. One hundred puzzle pieces. Can you put the hidden gift back together?</p>
+      <p id="t-desc">Answer each question right to earn 10 puzzle pieces. Then drag or tap them into place to reveal your birthday gift!</p>
+      <button class="primary" id="t-start" onclick="startGame()">START GAME →</button>
+    </div>
+    <div class="home-art">
+      <img src="images/homepage.png" alt="Birthday Hero" onerror="replaceHeroWithFallback(this)" />
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz" class="screen">
+  <div class="topline">
+    <div class="eyebrow" id="t-quiz-brand">THE MISSING PICTURE</div>
+    <div class="eyebrow" id="roundLabel">QUESTION 1 / 10</div>
+  </div>
+  <div class="progress">
+    <div class="progress-fill" id="quizProgress"></div>
+    <div class="progress-heart" id="progressHeart">♥</div>
+  </div>
+  <div class="quiz-card" id="quizCard">
+    <div class="quiz-card-main">
+      <div class="eyebrow" id="questionNumber">QUESTION 01</div>
+      <h2 id="questionText"></h2>
+      <div class="answers" id="answerList"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="quiz-media quiz-media-bottom" id="questionMediaBottom" style="display:none"></div>
+      <button class="primary" id="quizNext" onclick="goToPuzzle()" style="display:none">CONTINUE →</button>
+    </div>
+    <div class="quiz-media quiz-media-side" id="questionMediaSide" style="display:none"></div>
+  </div>
+</section>
+
+<!-- PUZZLE -->
+<section id="puzzle" class="screen">
+  <div class="topline" style="width:min(1160px,100%)">
+    <div class="eyebrow" id="t-puzzle-brand">THE MISSING PICTURE</div>
+    <div class="eyebrow" id="puzzleRound">ROUND 1 / 10</div>
+  </div>
+  <div style="width:min(1160px,100%);margin:6px auto 0">
+    <h2 id="t-puzzle-heading" style="font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(28px,4vw,42px);margin:4px 0;color:var(--cherry)">Put the pieces together</h2>
+  </div>
+  <div class="stats">
+    <div><span id="t-placed-label">Placed</span>: <span id="placedCount">0</span> / 100</div>
+    <div><span id="t-available-label">Available</span>: <span id="availableCount">0</span></div>
+  </div>
+  <div class="progress" style="width:min(1160px,100%);margin:12px auto 22px">
+    <div class="progress-fill" id="puzzleProgress"></div>
+  </div>
+
+  <div class="puzzle-layout">
+    <div class="board-wrap">
+      <div class="eyebrow" id="t-board-label" style="margin-bottom:10px">YOUR PUZZLE BOARD</div>
+      <div class="board" id="board"></div>
+      <div class="puzzle-actions">
+        <span class="muted" id="t-drag-hint">Drag or tap a piece onto its matching spot.</span>
+      </div>
+    </div>
+
+    <div class="tray-wrap">
+      <div class="eyebrow" id="t-tray-eyebrow">YOUR NEW PIECES</div>
+      <h3 id="t-tray-title" style="font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;margin:4px 0;color:var(--cherry)">Piece tray</h3>
+      <p class="muted" id="t-tray-desc" style="margin:0 0 6px">Select a piece, then drop or tap it into its matching position.</p>
+      <div class="tray" id="tray"></div>
+      <div class="muted" id="trayMessage" style="margin-top:10px;min-height:20px"></div>
+      <button class="primary" id="nextRound" onclick="nextQuestion()" style="margin-top:12px;width:100%;display:none">NEXT QUESTION →</button>
+    </div>
+  </div>
+</section>
+
+<!-- FINISH -->
+<section id="complete" class="screen">
+  <div class="complete-card">
+    <div class="eyebrow" id="t-done-eyebrow">YOU DID IT</div>
+    <h1 id="t-done-title">The picture is whole.</h1>
+    <p id="finalMessage" style="font-weight:700"></p>
+    <div class="final-image-wrap" id="finalBoard"></div>
+    <a class="primary" id="t-play-again" href="https://youtu.be/doPe_HcOsAE?si=TphrH-JO6z0yfVXc&t=35" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none;border:2px solid var(--cherry);background:var(--pink-bright);color:var(--cherry);border-radius:999px;padding:13px 30px;font-weight:800;letter-spacing:0.6px;box-shadow:4px 4px 0 var(--cherry);">Lời chúc</a>
+  </div>
+</section>
+
+<script>
+  const TOTAL = 100;
+  const COLS = 10;
+  const ROWS = 10;
+
+  let round = 0;
+  let answeredThisRound = false;
+  let earned = [];
+  let pieceOrder = [];
+  let placed = new Set();
+  let selectedPiece = null;
+  let currentLang = "en";
+
+  const i18n = {
+    en: {
+      eyebrow: "đố vui lấy quà",
+      script: "Alyssa Nguyen",
+      title: "Happy 20th Birthday",
+      subtitle: "Ten questions. One hundred puzzle pieces. Can you put the hidden gift back together?",
+      desc: "Answer each question right to earn 10 puzzle pieces. Then drag or tap them into place to reveal your birthday gift!",
+      start: "START GAME →",
+      quizBrand: "THE MISSING PICTURE",
+      questionLabel: "QUESTION",
+      correctMsg: "Correct! You earned 10 puzzle pieces! ♥",
+      wrongMsg: "Not quite! No new pieces for this question.",
+      continueBtn: "CONTINUE →",
+      puzzleBrand: "THE MISSING PICTURE",
+      puzzleHeading: "Put the pieces together",
+      roundLabel: "ROUND",
+      placedLabel: "Placed",
+      availableLabel: "Available",
+      boardLabel: "YOUR PUZZLE BOARD",
+      guideBtn: "Toggle guide",
+      dragHint: "Drag or tap a piece onto its matching spot.",
+      trayEyebrow: "YOUR NEW PIECES",
+      trayTitle: "Piece tray",
+      trayDesc: "Select a piece, then drop or tap it into its matching position.",
+      noNewPieces: "No new pieces right now. Head to the next question!",
+      selectPiece: "Select or drag a piece onto its matching spot.",
+      wrongSpot: "Not the right spot yet — try another square!",
+      allPlaced: "All new pieces placed! Ready for the next question.",
+      nextQuestion: "NEXT QUESTION →",
+      finishGame: "FINISH →",
+      doneEyebrow: "YOU DID IT",
+      doneTitle: "The picture is whole.",
+      playAgain: "Lời chúc"
+    },
+    ja: {
+      eyebrow: "đố vui lấy quà",
+      script: "Alyssa Nguyen",
+      title: "Happy 20th Birthday",
+      subtitle: "10問のクイズ、100枚のパズルピース。ギフトを元に戻せるかな？",
+      desc: "各問題に正解すると10ピース獲得！パズルにドラッグまたはタップして隠れたギフトを完成させよう。",
+      start: "ゲームスタート →",
+      quizBrand: "HAPPY 20TH BIRTHDAY",
+      questionLabel: "問題",
+      correctMsg: "正解！パズルピースを10枚獲得しました！♥",
+      wrongMsg: "おしい！今回はピースを獲得できませんでした。",
+      continueBtn: "つぎへ →",
+      puzzleBrand: "HAPPY 20TH BIRTHDAY",
+      puzzleHeading: "ピースを組み立てよう",
+      roundLabel: "ラウンド",
+      placedLabel: "配置済み",
+      availableLabel: "残り",
+      boardLabel: "パズルボード",
+      guideBtn: "お手本ガイド切替",
+      dragHint: "ピースを正しい場所にドラッグまたはタップしてください。",
+      trayEyebrow: "獲得したピース",
+      trayTitle: "ピーストレイ",
+      trayDesc: "ピースを選んで、対応するマスにドロップまたはタップしてください。",
+      noNewPieces: "今使えるピースはありません。次の問題へ進みましょう！",
+      selectPiece: "ピースを選んで正しい場所に置いてね。",
+      wrongSpot: "場所が違うみたいです。別のマスを試してね！",
+      allPlaced: "すべてのピースを置きました！次の問題へ進めます。",
+      nextQuestion: "次の問題へ →",
+      finishGame: "結果を見る →",
+      doneEyebrow: "おめでとう！",
+      doneTitle: "絵が完成しました！",
+      playAgain: "Lời chúc"
+    },
+    fr: {
+      eyebrow: "đố vui lấy quà",
+      script: "Alyssa Nguyen",
+      title: "Happy 20th Birthday",
+      subtitle: "Dix questions. Cent pièces de puzzle. Saurez-vous reconstituer le cadeau ?",
+      desc: "Répondez correctement à chaque question pour gagner 10 pièces, puis placez-les dans le puzzle pour révéler le cadeau caché.",
+      start: "COMMENCER →",
+      quizBrand: "HAPPY 20TH BIRTHDAY",
+      questionLabel: "QUESTION",
+      correctMsg: "Bravo ! Vous gagnez 10 pièces de puzzle ! ♥",
+      wrongMsg: "Dommage ! Pas de nouvelles pièces cette fois.",
+      continueBtn: "CONTINUER →",
+      puzzleBrand: "HAPPY 20TH BIRTHDAY",
+      puzzleHeading: "Assemblez les pièces",
+      roundLabel: "MANCHE",
+      placedLabel: "Placées",
+      availableLabel: "Disponibles",
+      boardLabel: "PLATEAU DE PUZZLE",
+      guideBtn: "Afficher/masquer le guide",
+      dragHint: "Glissez ou touchez une pièce vers sa case.",
+      trayEyebrow: "VOS NOUVELLES PIÈCES",
+      trayTitle: "Plateau des pièces",
+      trayDesc: "Sélectionnez une pièce, puis déposez-la ou touchez sa case correspondante.",
+      noNewPieces: "Aucune nouvelle pièce pour le moment. Passez à la question suivante !",
+      selectPiece: "Sélectionnez ou glissez une pièce sur sa case.",
+      wrongSpot: "Ce n'est pas la bonne case — essayez-en une autre !",
+      allPlaced: "Toutes les pièces gagnées sont placées !",
+      nextQuestion: "QUESTION SUIVANTE →",
+      finishGame: "TERMINER →",
+      doneEyebrow: "BRAVO",
+      doneTitle: "L'image est complète.",
+      playAgain: "Lời chúc"
+    }
+  };
+
+  const questions = [
+    {
+      q: "Tính đến thời điểm hiện tại, đã có bao nhiêu màu poyoyoi chính thức?",
+      a: ["5", "6", "7", "8"],
+      correct: 3, // D
+      afterImg: "images/q1.png"
+    },
+    {
+      q: "Em gái của Sông Hương sinh năm bao nhiêu?",
+      a: ["2k10", "2k11", "2k12", "2k13"],
+      correct: 2, // C
+      beforeImg: "images/q2.png"
+    },
+    {
+      q: "Em gái của Sông Hương sinh năm bao nhiêu?",
+      a: ["2k10", "2k11", "2k12", "2k13"],
+      correct: 2, // C
+      afterImg: "images/q2.png"
+    },
+    {
+      q: "M đã mặc áo màu j trong tấm ảnh này?",
+      a: ["Blue sky", "Pyjama hồng", "Áo kẻ đỏ đen", "Áo kẻ nâu be"],
+      correct: 3, // D
+      beforeImg: "images/q3hidden.png",
+      afterImg: "images/q3.png"
+    },
+    {
+      q: "Hxua m gọi tk ng yêu cũ là j?",
+      a: ["Bạn", "Hứa tổng", "Nó", "Tk kia"],
+      correct: 0, // A
+      afterImg: "images/q4.png"
+    },
+    {
+      q: "Họ tiếng Thái của Mi là gì?",
+      a: ["Jakkrapong", "Jinjatarawong", "Jatikawanit", "Bond"],
+      correct: 1, // B
+      beforeImg: "images/q5.png"
+    },
+    {
+      q: "Bó hoa t tặng m k có loài hoa nào sau đây:",
+      a: ["Cúc đồng tiền", "Mao lương", "Cẩm chướng", "Cúc họa mi"],
+      correct: 0, // A
+      afterImg: "images/q6.png"
+    },
+    {
+      q: "Tên Hán Việt của Juhoon là j?",
+      a: ["Kim Chu Huân", "Kim Châu Hướng", "Kim Chủ Huấn", "Kim Chu Hoàn"],
+      correct: 2, // C
+      beforeImg: "images/q7.png"
+    },
+    {
+      q: "Áo bóng đá của t hồi ep 3 có số mấy?",
+      a: ["86", "68", "08", "88"],
+      correct: 1, // B
+      afterImg: "images/q8.png"
+    },
+    {
+      q: "Nani - Cortis の歌詞の空欄を埋めなさい：\nKonichiwassup Boku ..........",
+      a: ["17歳", "ごめんなさい", "うんこしたい", "ソンヒョンが好き"],
+      correct: 0, // A
+      afterVideo: "images/q9.mp4"
+    },
+    {
+      type: "input",
+      q: "Nghe video sau rồi điền vào chỗ trống:\nThe most extensive ...... program in Korea.",
+      answerText: "immersion",
+      beforeVideo: "images/q10.mp4"
+    }
+  ];
+
+  /* CUSTOM SOUND EFFECTS (add your own .mp3 files in a "sounds" folder) */
+  const SOUND_FILES = {
+    clickbutton: "sounds/click.mp3",
+    correct: "sounds/correct.mp3",
+    wrong: "sounds/wrong.mp3",
+    snap: "sounds/snap.mp3",
+    selectpiece: "sounds/select.mp3",
+    complete: "sounds/complete.mp3",
+    toggle: "sounds/toggle.mp3",
+    hoversakura: "sounds/hover.mp3",
+    clicksukura: "sounds/sparkle.mp3"
+  };
+
+  let bgmEnabled = false;
+  let isDraggingPiece = false;
+  let audioCtx = null;
+  const bgmAudio = new Audio("sounds/bgm.mp3");
+  bgmAudio.loop = true;
+  bgmAudio.volume = 0.35;
+  const dragAudio = new Audio("sounds/drag.mp3");
+  dragAudio.loop = true;
+  dragAudio.volume = 0.4;
+
+  function startDragSound() {
+    if (dragAudio.paused && !bgmEnabled) {
+      dragAudio.play().catch(() => {});
+    }
+  }
+
+  function renderMediaInto(el, src, isVideo, autoplay = false) {
+    if (!src) {
+      el.style.display = "none";
+      el.innerHTML = "";
+      return;
+    }
+    el.style.display = "block";
+    if (isVideo) {
+      el.innerHTML = `<video src="${src}" controls playsinline ${autoplay ? "autoplay" : ""}></video>`;
+    } else {
+      el.innerHTML = `<img src="${src}" alt="Question media" />`;
+    }
+  }
+
+  function stopDragSound() {
+    if (!dragAudio.paused) {
+      dragAudio.pause();
+      dragAudio.currentTime = 0;
+    }
+  }
+
+  function playSound(name) {
+    const src = SOUND_FILES[name];
+    if (!src) return;
+    const audio = new Audio(src);
+    audio.volume = 0.7;
+    audio.play().catch(() => {
+      // Silently ignore if the file hasn't been added yet or autoplay is blocked
+    });
+  }
+
+  function toggleBgm() {
+    bgmEnabled = !bgmEnabled;
+    const btn = document.getElementById("bgmBtn");
+    if (bgmEnabled) {
+      stopDragSound();
+      bgmAudio.play().catch(() => {});
+      btn.textContent = "♪ BGM ON";
+      btn.classList.add("playing");
+    } else {
+      bgmAudio.pause();
+      btn.textContent = "♪ BGM OFF";
+      btn.classList.remove("playing");
+    }
+    playSound("toggle");
+  }
+
+  function setLanguage(lang) {
+    playSound("clickbutton");
+    currentLang = lang;
+    const t = i18n[lang];
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.lang === lang);
+    });
+    document.getElementById("t-eyebrow").textContent = t.eyebrow;
+    document.getElementById("t-script").textContent = t.script;
+    document.getElementById("t-title").textContent = t.title;
+    document.getElementById("t-subtitle").textContent = t.subtitle;
+    document.getElementById("t-desc").textContent = t.desc;
+    document.getElementById("t-start").textContent = t.start;
+    document.getElementById("t-quiz-brand").textContent = t.quizBrand;
+    document.getElementById("t-puzzle-brand").textContent = t.puzzleBrand;
+    document.getElementById("t-puzzle-heading").textContent = t.puzzleHeading;
+    document.getElementById("t-placed-label").textContent = t.placedLabel;
+    document.getElementById("t-available-label").textContent = t.availableLabel;
+    document.getElementById("t-board-label").textContent = t.boardLabel;
+    document.getElementById("t-drag-hint").textContent = t.dragHint;
+    document.getElementById("t-tray-eyebrow").textContent = t.trayEyebrow;
+    document.getElementById("t-tray-title").textContent = t.trayTitle;
+    document.getElementById("t-tray-desc").textContent = t.trayDesc;
+    document.getElementById("t-done-eyebrow").textContent = t.doneEyebrow;
+    document.getElementById("t-done-title").textContent = t.doneTitle;
+    document.getElementById("t-play-again").textContent = t.playAgain;
+
+    if (document.getElementById("quiz").classList.contains("active")) {
+      updateQuestionTextOnly();
+    }
+    if (document.getElementById("puzzle").classList.contains("active")) {
+      document.getElementById("puzzleRound").textContent = `${t.roundLabel} ${round + 1} / 10`;
+      const nextBtn = document.getElementById("nextRound");
+      nextBtn.textContent = round === 9 ? t.finishGame : t.nextQuestion;
+    }
+  }
+
+  function getAudioCtx() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function showStamp(text) {
+    const badge = document.getElementById("stampBadge");
+    if (!badge) return;
+    badge.textContent = text;
+    badge.classList.remove("show");
+    void badge.offsetWidth;
+    badge.classList.add("show");
+    setTimeout(() => badge.classList.remove("show"), 950);
+  }
+
+  function getPieceBgPos(index) {
+    const col = index % COLS;
+    const row = Math.floor(index / COLS);
+    return `${(col / (COLS - 1)) * 100}% ${(row / (ROWS - 1)) * 100}%`;
+  }
+
+  function buildBorderToCenterOrder() {
+    const rings = [[], [], [], [], []];
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const dist = Math.min(r, c, ROWS - 1 - r, COLS - 1 - c);
+        rings[dist].push(r * COLS + c);
+      }
+    }
+    const ordered = [];
+    for (const ring of rings) {
+      for (let i = ring.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [ring[i], ring[j]] = [ring[j], ring[i]];
+      }
+      ordered.push(...ring);
+    }
+    return ordered;
+  }
+
+  function startGame() {
+    playSound("clickbutton");
+    round = 0;
+    earned = [];
+    placed = new Set();
+    selectedPiece = null;
+    pieceOrder = buildBorderToCenterOrder();
+    createPuzzleBoard();
+    showScreen("quiz");
+    showQuestion();
+  }
+
+  function renderMedia(src, isVideo, autoplay = false) {
+    const mediaBox = document.getElementById("questionMedia");
+    if (!src) {
+      mediaBox.style.display = "none";
+      mediaBox.innerHTML = "";
+      return;
+    }
+    mediaBox.style.display = "block";
+    if (isVideo) {
+      mediaBox.innerHTML = `<video src="${src}" controls playsinline ${autoplay ? "autoplay" : ""}></video>`;
+    } else {
+      mediaBox.innerHTML = `<img src="${src}" alt="Question media" />`;
+    }
+  }
+
+  function updateQuestionTextOnly() {
+    const t = i18n[currentLang];
+    const q = questions[round];
+    document.getElementById("roundLabel").textContent = `${t.questionLabel} ${round + 1} / 10`;
+    document.getElementById("questionNumber").textContent = `${t.questionLabel} ${String(round + 1).padStart(2, "0")}`;
+    document.getElementById("questionText").textContent = q.q;
+    if (q.type !== "input") {
+      const buttons = document.querySelectorAll(".answer");
+      q.a.forEach((ans, idx) => {
+        if (buttons[idx]) {
+          buttons[idx].textContent = `${String.fromCharCode(65 + idx)}.  ${ans}`;
+        }
+      });
+    }
+  }
+
+  function showQuestion() {
+    answeredThisRound = false;
+    const t = i18n[currentLang];
+    const q = questions[round];
+    const pct = (round / 10) * 100;
+
+    document.getElementById("roundLabel").textContent = `${t.questionLabel} ${round + 1} / 10`;
+    document.getElementById("questionNumber").textContent = `${t.questionLabel} ${String(round + 1).padStart(2, "0")}`;
+    document.getElementById("questionText").style.whiteSpace = "pre-line";
+    document.getElementById("questionText").textContent = q.q;
+    document.getElementById("quizProgress").style.width = pct + "%";
+    document.getElementById("progressHeart").style.left = pct + "%";
+    document.getElementById("feedback").textContent = "";
+    document.getElementById("quizNext").style.display = "none";
+
+    const card = document.getElementById("quizCard");
+    const sideBox = document.getElementById("questionMediaSide");
+    const bottomBox = document.getElementById("questionMediaBottom");
+
+    // Reset both media boxes
+    renderMediaInto(sideBox, null, false);
+    renderMediaInto(bottomBox, null, false);
+
+    // Show media that belongs WITH the question on the RIGHT side
+    if (q.beforeVideo) {
+      card.classList.add("has-side-media");
+      renderMediaInto(sideBox, q.beforeVideo, true, false);
+    } else if (q.beforeImg) {
+      card.classList.add("has-side-media");
+      renderMediaInto(sideBox, q.beforeImg, false);
+    } else {
+      card.classList.remove("has-side-media");
+    }
+
+    const list = document.getElementById("answerList");
+    list.innerHTML = "";
+
+    if (q.type === "input") {
+      const wrap = document.createElement("div");
+      wrap.className = "fill-blank-wrap";
+      const input = document.createElement("input");
+      input.type = "text";
+      input.className = "fill-blank-input";
+      input.placeholder = "Type your answer...";
+      const submitBtn = document.createElement("button");
+      submitBtn.className = "primary";
+      submitBtn.textContent = "SUBMIT";
+      submitBtn.onclick = () => checkInputAnswer(input, submitBtn);
+      input.addEventListener("keydown", e => {
+        if (e.key === "Enter") checkInputAnswer(input, submitBtn);
+      });
+      wrap.appendChild(input);
+      wrap.appendChild(submitBtn);
+      list.appendChild(wrap);
+    } else {
+      q.a.forEach((answer, index) => {
+        const btn = document.createElement("button");
+        btn.className = "answer";
+        btn.textContent = `${String.fromCharCode(65 + index)}.  ${answer}`;
+        btn.onclick = () => checkAnswer(index, btn);
+        list.appendChild(btn);
+      });
+    }
+  }
+
+  function revealAfterMedia(q) {
+    const card = document.getElementById("quizCard");
+    const sideBox = document.getElementById("questionMediaSide");
+    const bottomBox = document.getElementById("questionMediaBottom");
+
+    // Always hide the bottom media box so all media stays on the right
+    renderMediaInto(bottomBox, null, false);
+
+    if (q.afterVideo) {
+      card.classList.add("has-side-media");
+      renderMediaInto(sideBox, q.afterVideo, true, true);
+    } else if (q.afterImg) {
+      card.classList.add("has-side-media");
+      renderMediaInto(sideBox, q.afterImg, false);
+    }
+  }
+
+  function checkInputAnswer(input, submitBtn) {
+    if (answeredThisRound) return;
+    answeredThisRound = true;
+    const t = i18n[currentLang];
+    const q = questions[round];
+    input.disabled = true;
+    submitBtn.disabled = true;
+
+    const val = input.value.trim().toLowerCase();
+    if (val === q.answerText.toLowerCase()) {
+      document.getElementById("feedback").textContent = t.correctMsg;
+      const batch = pieceOrder.slice(round * 10, round * 10 + 10);
+      earned.push(...batch);
+      playSound("correct");
+      showStamp("STAMP! +10 ♥");
+    } else {
+      document.getElementById("feedback").textContent = `${t.wrongMsg} (Đáp án: ${q.answerText})`;
+      playSound("wrong");
+    }
+
+    revealAfterMedia(q);
+    document.getElementById("quizNext").textContent = t.continueBtn;
+    document.getElementById("quizNext").style.display = "inline-block";
+  }
+
+  function checkAnswer(index, btn) {
+    if (answeredThisRound) return;
+    answeredThisRound = true;
+    const t = i18n[currentLang];
+    const q = questions[round];
+    const buttons = [...document.querySelectorAll(".answer")];
+    buttons.forEach(b => (b.disabled = true));
+
+    if (index === q.correct) {
+      btn.classList.add("correct");
+      document.getElementById("feedback").textContent = t.correctMsg;
+      const batch = pieceOrder.slice(round * 10, round * 10 + 10);
+      earned.push(...batch);
+      playSound("correct");
+      showStamp("STAMP! +10 ♥");
+    } else {
+      btn.classList.add("wrong");
+      buttons[q.correct].classList.add("correct");
+      document.getElementById("feedback").textContent = t.wrongMsg;
+      playSound("wrong");
+    }
+
+    revealAfterMedia(q);
+    document.getElementById("quizNext").textContent = t.continueBtn;
+    document.getElementById("quizNext").style.display = "inline-block";
+  }
+
+  function createPuzzleBoard() {
+    const board = document.getElementById("board");
+    board.innerHTML = "";
+    board.addEventListener("dragleave", e => {
+      if (!board.contains(e.relatedTarget)) {
+        stopDragSound();
+      }
+    });
+    for (let i = 0; i < TOTAL; i++) {
+      const slot = document.createElement("div");
+      slot.className = "slot";
+      slot.dataset.index = i;
+
+      slot.addEventListener("dragover", e => {
+        e.preventDefault();
+        slot.classList.add("over");
+        if (isDraggingPiece) startDragSound();
+      });
+      slot.addEventListener("dragleave", () => slot.classList.remove("over"));
+      slot.addEventListener("drop", e => {
+        e.preventDefault();
+        slot.classList.remove("over");
+        stopDragSound();
+        isDraggingPiece = false;
+        const pieceIndex = Number(e.dataTransfer.getData("text/plain"));
+        placePiece(pieceIndex, i);
+      });
+      slot.addEventListener("click", () => {
+        if (selectedPiece !== null) {
+          placePiece(selectedPiece, i);
+        }
+      });
+
+      board.appendChild(slot);
+    }
+  }
+
+  function goToPuzzle() {
+    playSound("clickbutton");
+    const t = i18n[currentLang];
+    showScreen("puzzle");
+    document.getElementById("puzzleRound").textContent = `${t.roundLabel} ${round + 1} / 10`;
+    document.getElementById("availableCount").textContent = earned.length - placed.size;
+    document.getElementById("placedCount").textContent = placed.size;
+    document.getElementById("puzzleProgress").style.width = placed.size + "%";
+
+    const tray = document.getElementById("tray");
+    tray.innerHTML = "";
+    const newPieces = earned.filter(i => !placed.has(i));
+    const shuffled = [...newPieces].sort(() => Math.random() - 0.5);
+
+    shuffled.forEach(index => {
+      const div = document.createElement("div");
+      div.className = "piece";
+      div.style.backgroundPosition = getPieceBgPos(index);
+      div.draggable = true;
+      div.dataset.index = index;
+
+      div.addEventListener("dragstart", e => {
+        e.dataTransfer.setData("text/plain", String(index));
+        selectedPiece = index;
+        isDraggingPiece = true;
+      });
+      div.addEventListener("dragend", () => {
+        isDraggingPiece = false;
+        stopDragSound();
+      });
+      div.addEventListener("click", () => {
+        playSound("selectpiece");
+        document.querySelectorAll(".piece").forEach(p => p.classList.remove("selected"));
+        div.classList.add("selected");
+        selectedPiece = index;
+      });
+
+      tray.appendChild(div);
+    });
+
+    document.getElementById("trayMessage").textContent =
+      newPieces.length === 0 ? t.noNewPieces : t.selectPiece;
+
+    const nextBtn = document.getElementById("nextRound");
+    nextBtn.style.display = "block";
+    nextBtn.textContent = round === 9 ? t.finishGame : t.nextQuestion;
+    updateBoard();
+  }
+
+  function placePiece(pieceIndex, slotIndex) {
+    const t = i18n[currentLang];
+    if (!earned.includes(pieceIndex)) return;
+    if (placed.has(pieceIndex) || placed.has(slotIndex)) return;
+
+    if (pieceIndex !== slotIndex) {
+      playSound("wrong");
+      document.getElementById("trayMessage").textContent = t.wrongSpot;
+      return;
+    }
+
+    placed.add(pieceIndex);
+    selectedPiece = null;
+    updateBoard();
+    playSound("snap");
+    showStamp("SNAP! ♥");
+
+    const item = document.getElementById("tray").querySelector(`[data-index="${pieceIndex}"]`);
+    if (item) item.remove();
+
+    document.getElementById("placedCount").textContent = placed.size;
+    document.getElementById("availableCount").textContent = earned.length - placed.size;
+    document.getElementById("puzzleProgress").style.width = placed.size + "%";
+
+    if (earned.filter(i => !placed.has(i)).length === 0) {
+      document.getElementById("trayMessage").textContent = t.allPlaced;
+    }
+  }
+
+  function updateBoard() {
+    const slots = [...document.querySelectorAll(".slot")];
+    slots.forEach((slot, i) => {
+      slot.innerHTML = "";
+      slot.classList.toggle("filled", placed.has(i));
+      if (placed.has(i)) {
+        const bg = document.createElement("div");
+        bg.className = "piece-bg";
+        bg.style.backgroundPosition = getPieceBgPos(i);
+        slot.appendChild(bg);
+      }
+    });
+  }
+
+  function nextQuestion() {
+    if (round === 9) {
+      playSound("complete");
+      showScreen("complete");
+      const finalBoard = document.getElementById("finalBoard");
+      finalBoard.innerHTML = "";
+      for (let i = 0; i < TOTAL; i++) {
+        const slot = document.createElement("div");
+        slot.className = "final-slot";
+        if (placed.has(i)) {
+          const bg = document.createElement("div");
+          bg.className = "piece-bg";
+          bg.style.backgroundPosition = getPieceBgPos(i);
+          slot.appendChild(bg);
+        }
+        finalBoard.appendChild(slot);
+      }
+      const pct = Math.round((placed.size / TOTAL) * 100);
+      document.getElementById("finalMessage").textContent =
+        currentLang === "ja"
+          ? `10問中 ${placed.size} / 100 ピース配置しました（${pct}% 完成）！`
+          : currentLang === "fr"
+          ? `Vous avez placé ${placed.size} pièces sur 100 (${pct}% complet) !`
+          : `You completed all 10 questions and placed ${placed.size} of 100 pieces (${pct}% complete)!`;
+      return;
+    }
+    round++;
+    playSound("clickbutton");
+    showScreen("quiz");
+    showQuestion();
+  }
+
+  function initFloatingFlowers() {
+    const layer = document.getElementById("flowerLayer");
+    const pairs = [
+      { fill: "#FAB6C3", stroke: "#C93B4B" }, // soft pink + cherry red
+      { fill: "#FFFFFF", stroke: "#C93B4B" }, // white + cherry red
+      { fill: "#8fdef8", stroke: "#C93B4B" }, // blue + cherry red
+      { fill: "#FCE3E9", stroke: "#C93B4B" }, // light pink + cherry red
+      { fill: "#D4F0E7", stroke: "#C93B4B" }, // mint + cherry red
+      { fill: "#FF98B5", stroke: "#C93B4B" }  // bright pink + cherry red
+    ];
+
+    const shapes = [
+      // Clean rounded 5-point star (filled)
+      (fill, stroke) => `
+        <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 5 L24.5 14.2 L34.6 15.7 L27.3 22.8 L29 32.9 L20 28.1 L11 32.9 L12.7 22.8 L5.4 15.7 L15.5 14.2 Z"
+                fill="${fill}" stroke="${stroke}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>`,
+      // Clean rounded 4-point sparkle (filled)
+      (fill, stroke) => `
+        <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 4 Q22 18 36 20 Q22 22 20 36 Q18 22 4 20 Q18 18 20 4 Z"
+                fill="${fill}" stroke="${stroke}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>`,
+      // Clean closed rounded heart (filled, reveals 3 total color layers on bloom!)
+      (fill, stroke, ring1, ring2) => `
+        <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 34 C19 34 6 25 6 15.5 C6 10.5 10 7 14.5 7 C17.2 7 19.2 8.6 20 10.6 C20.8 8.6 22.8 7 25.5 7 C30 7 34 10.5 34 15.5 C34 25 21 34 20 34 Z"
+                fill="${fill}" stroke="${stroke}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+          <g class="heart-rings" transform="translate(20, 20.5)">
+            <g transform="scale(0.68) translate(-20, -20.5)">
+              <path d="M20 34 C19 34 6 25 6 15.5 C6 10.5 10 7 14.5 7 C17.2 7 19.2 8.6 20 10.6 C20.8 8.6 22.8 7 25.5 7 C30 7 34 10.5 34 15.5 C34 25 21 34 20 34 Z"
+                    fill="${ring1}" stroke="none"/>
+            </g>
+            <g transform="scale(0.36) translate(-20, -20.5)">
+              <path d="M20 34 C19 34 6 25 6 15.5 C6 10.5 10 7 14.5 7 C17.2 7 19.2 8.6 20 10.6 C20.8 8.6 22.8 7 25.5 7 C30 7 34 10.5 34 15.5 C34 25 21 34 20 34 Z"
+                    fill="${ring2}" stroke="none"/>
+            </g>
+          </g>
+        </svg>`,
+      // Cute rounded butterfly (filled, no center ellipse)
+      (fill, stroke) => `
+        <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 19 C14 7 4 9 6 19 C7 24 14 23 20 20 Z"
+                fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M20 19 C26 7 36 9 34 19 C33 24 26 23 20 20 Z"
+                fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M20 21 C14 22 8 27 11 32 C13 35 19 30 20 23 Z"
+                fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M20 21 C26 22 32 27 29 32 C27 35 21 30 20 23 Z"
+                fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+        </svg>`
+    ];
+
+    const moveRandomly = el => {
+      const x = 4 + Math.random() * 90;
+      const y = 6 + Math.random() * 86;
+      const rot = Math.floor(Math.random() * 360);
+      el.style.left = `${x}%`;
+      el.style.top = `${y}%`;
+      el.style.setProperty("--rot", `${rot}deg`);
+    };
+
+    for (let idx = 0; idx < 16; idx++) {
+      const el = document.createElement("div");
+      el.className = "floating-flower";
+
+      const { fill, stroke } = pairs[idx % pairs.length];
+      const makeSvg = shapes[idx % shapes.length];
+      const isHeart = idx % shapes.length === 2;
+      const heartThemes = [
+        { fill: "#FAB6C3", stroke: "#C93B4B", ring1: "#FCE3E9", ring2: "#FF98B5" }, // pink-only
+        { fill: "#8fdef8", stroke: "#C93B4B", ring1: "#E5F6F0", ring2: "#FFFFFF" }, // blue/mint-only
+        { fill: "#FF98B5", stroke: "#C93B4B", ring1: "#FCE3E9", ring2: "#FFFFFF" }, // pink-only
+        { fill: "#D4F0E7", stroke: "#C93B4B", ring1: "#8fdef8", ring2: "#FFFFFF" }  // mint/blue-only
+      ];
+      const heartIdx = Math.floor(idx / shapes.length);
+      const chosen = isHeart ? heartThemes[heartIdx % heartThemes.length] : { fill, stroke };
+
+      el.style.left = `${4 + Math.random() * 90}%`;
+      el.style.top = `${6 + Math.random() * 86}%`;
+      el.style.setProperty("--rot", `${Math.floor(Math.random() * 360)}deg`);
+
+      const duration = 8 + Math.random() * 6;
+      el.style.transitionDuration = `${duration}s, ${duration}s, 0.35s, 0.35s, 0.35s`;
+
+      el.innerHTML = isHeart
+        ? makeSvg(chosen.fill, chosen.stroke, chosen.ring1, chosen.ring2)
+        : makeSvg(chosen.fill, chosen.stroke);
+
+      el.addEventListener("mouseenter", () => {
+        layer.classList.add("bloom-all");
+        playSound("hoversakura");
+      });
+      el.addEventListener("mouseleave", () => layer.classList.remove("bloom-all"));
+      el.addEventListener("click", e => {
+        playSound("clicksukura");
+        for (let i = 0; i < 6; i++) {
+          const b = document.createElement("span");
+          b.className = "burst-item";
+          b.textContent = i % 3 === 0 ? "★" : i % 3 === 1 ? "✦" : "♥";
+          b.style.left = e.clientX + "px";
+          b.style.top = e.clientY + "px";
+          const angle = (Math.PI * 2 * i) / 6;
+          b.style.setProperty("--dx", Math.cos(angle) * 44 + "px");
+          b.style.setProperty("--dy", Math.sin(angle) * 44 + "px");
+          document.body.appendChild(b);
+          setTimeout(() => b.remove(), 650);
+        }
+      });
+
+      layer.appendChild(el);
+
+      setTimeout(() => moveRandomly(el), 300 + idx * 450);
+      setInterval(() => moveRandomly(el), duration * 1000);
+    }
+  }
+
+  function initSnowfall() {
+    const layer = document.getElementById("snowLayer");
+    if (!layer) return;
+    const colors = ["#FCE3E9", "#FAB6C3", "#D4F0E7", "#8fdef8"];
+    for (let i = 0; i < 28; i++) {
+      const flake = document.createElement("div");
+      flake.className = "snowflake";
+      const size = 5 + Math.random() * 8;
+      flake.style.width = `${size}px`;
+      flake.style.height = `${size}px`;
+      flake.style.left = `${Math.random() * 100}%`;
+      flake.style.backgroundColor = colors[i % colors.length];
+      flake.style.animationDuration = `${9 + Math.random() * 10}s`;
+      flake.style.animationDelay = `${-Math.random() * 14}s`;
+      layer.appendChild(flake);
+    }
+  }
+
+  function initCursorTrail() {
+    const shapes = ["♥", "✿", "✦", "❀"];
+    let shapeIdx = 0;
+    let lastTime = 0;
+    document.addEventListener("mousemove", e => {
+      const now = Date.now();
+      if (now - lastTime < 55) return;
+      lastTime = now;
+      const dot = document.createElement("span");
+      dot.className = "trail-dot";
+      dot.textContent = shapes[shapeIdx % shapes.length];
+      shapeIdx++;
+      dot.style.left = e.clientX + "px";
+      dot.style.top = e.clientY + "px";
+      document.body.appendChild(dot);
+      setTimeout(() => dot.remove(), 600);
+    });
+  }
+
+  window.onload = function () {
+    initFloatingFlowers();
+    initSnowfall();
+    initCursorTrail();
+  };
+</script>
+</body>
+</html>
